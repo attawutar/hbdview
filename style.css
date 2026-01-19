@@ -1,0 +1,208 @@
+@import url("https://fonts.googleapis.com/css2?family=Bungee&display=swap");
+
+* {
+    margin: 0; padding: 0; box-sizing: border-box;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #f79d65;
+    font-family: "Bungee", cursive;
+    overflow: hidden;
+    user-select: none;
+}
+
+#particles-js {
+    position: absolute;
+    width: 100%; 
+    height: 100%;
+    background-color: transparent;
+    visibility: hidden;
+    transform: scale(0);
+    transition: all 0.4s ease;
+    z-index: 5; /* เพิ่มค่านี้ให้มากกว่าสีแดง */
+}
+
+#particles-js.show {
+    visibility: visible;
+    transform: scale(1);
+}
+
+.message {
+    width: 150px; 
+    height: 150px;
+    display: flex; 
+    justify-content: center; 
+    align-items: center;
+    transition: all 0.4s ease;
+    position: relative; /* สำคัญสำหรับการคุม z-index ภายใน */
+    overflow: visible !important; /* ยอมให้ข้อความอวยพรที่อยู่นอกกรอบแสดงผลได้ */
+    display: flex;
+    flex-direction: column; /* จัดให้คำอวยพรอยู่ต่อลงมาด้านล่าง */
+    justify-content: center;
+    align-items: center;
+}
+
+.message.clicked {
+    background-color: #ff6b6b;
+    width: 100%; 
+    height: 100vh;
+    z-index: 1; /* อยู่หลังสุด */
+}
+.message__btn {
+background-color: #ff6b6b;
+    /* กำหนดขนาดให้ชัดเจนเพื่อป้องกันปุ่มแบน */
+    width: 150px; 
+    height: 150px;
+    flex-shrink: 0; /* เพิ่มบรรทัดนี้: ห้ามโดนบีบขนาด */
+    
+    border-radius: 50%;
+    cursor: pointer;
+    color: white;
+    font-family: "Bungee", cursive;
+    border: 2px solid #cc444b;
+    box-shadow: 0px 8px 0px -2px #e63946, 0px 8px 0px 0px #cc444b;
+    z-index: 2;
+    transition: all 0.2s cubic-bezier(0.55, 0.41, 0.37, 1.41);
+}
+
+.message__text {
+    opacity: 0; 
+    visibility: hidden;
+    position: absolute; 
+    display: flex; 
+    z-index: 100; /* อยู่หน้าสุด */
+}
+
+.message.clicked .message__text {
+    opacity: 1; visibility: visible;
+    animation: textPop 0.6s 1s ease both;
+}
+
+.message__letters {
+    font-size: 80px;
+    padding: 10px;
+    position: relative;
+    -webkit-text-stroke: 2px #cc444b;
+    animation: lettersMove 1s ease infinite alternate both;
+}
+
+/* สร้าง Layer เงาแบบต้นฉบับ */
+.message__letterMain { position: relative; z-index: 1; }
+.message__letterShadow {
+    position: absolute; left: 10px; top: 20px;
+    color: #e63946;
+}
+
+@keyframes textPop {
+    0% { opacity: 0; transform: translateY(80px); }
+    100% { opacity: 1; transform: translateY(0px); }
+}
+
+@keyframes lettersMove {
+    0% { transform: translateY(20px); }
+    100% { transform: translateY(-20px); }
+}
+
+.reload {
+    position: absolute; right: 20px; top: 20px;
+    z-index: 10; display: none;
+    background: #f27059; color: white; border: 2px solid #cc444b;
+    padding: 10px 20px; border-radius: 40px; cursor: pointer;
+    font-family: "Bungee";
+    box-shadow: 0px 6px 0px -2px #e63946, 0px 6px 0px 0px #cc444b;
+}
+
+.reload.show { display: block; }
+
+/* ข้อความอวยพรด้านล่าง */
+.sub-message {
+/* ปรับจาก position: absolute เป็น relative เพื่อให้มันดันตัวแม่ลงมา */
+    position: relative; 
+    margin-top: 80%; /* ระยะห่างจาก Happy Birthday */
+    bottom: auto; /* ล้างค่าเดิม */
+    opacity: 0;
+    text-align: center;
+    z-index: 30;
+    transition: all 1s ease 2.5s; /* หน่วงเวลา 2.5 วินาทีค่อยแสดง */
+}
+@keyframes glow {
+    from { text-shadow: 0 0 5px #fff, 0 0 10px #ff6b6b; }
+    to { text-shadow: 0 0 10px #fff, 0 0 20px #ff6b6b; }
+}
+
+/* เมื่อ container ถูกคลิก (สถานะจบ Intro) */
+.message.clicked .sub-message {
+    opacity: 1 !important; /* บังคับให้แสดงค้างไว้ */
+    visibility: visible !important;
+    transform: translateY(10px); /* ขยับลงมาในตำแหน่งที่สวยงาม */
+    transition-delay: 2.5s; /* รอให้คำหลักเด้งเสร็จก่อน */
+    animation: glow 2s ease-in-out infinite alternate;
+}
+
+/* อย่าลืมปรับในส่วน Responsive (มือถือ) ด้วยนะครับ */
+@media screen and (max-width: 600px) {
+    .sub-message {
+        font-size: 14px;
+        /* ในมือถือที่ตัวหนังสือตัดบรรทัด อาจจะต้องใช้ค่าที่เหมาะสม */
+        bottom: -40px; 
+        white-space: normal;
+        width: 80%;
+        text-align: center;
+    }
+}
+
+/* --- ส่วนการจัดการ Responsive --- */
+
+@media screen and (max-width: 600px) {
+    /* 1. ปรับขนาดตัวอักษรให้เล็กลง */
+    .message__letters {
+        font-size: 45px; /* ลดจาก 80px */
+        padding: 5px;
+        margin: 0 -2px;
+        -webkit-text-stroke: 1.5px #cc444b; /* ลดความหนาเส้นขอบ */
+    }
+
+    @media screen and (max-width: 600px) {
+    .message__btn {
+        width: 120px;
+        height: 120px;
+    }
+}
+
+    /* 2. อนุญาตให้ตัวอักษรขึ้นบรรทัดใหม่ได้ */
+    .message__text {
+        flex-wrap: wrap; /* ตัวอักษรจะเรียงต่อลงมาถ้าจอแคบ */
+        justify-content: center;
+        width: 90%; /* ไม่ให้ชิดขอบจอเกินไป */
+    }
+
+    /* 3. ปรับระยะเงาให้เล็กลงตามตัวอักษร */
+    .message__letterShadow {
+        left: 5px;
+        top: 10px;
+    }
+
+    /* 4. ปรับขนาดปุ่มกดตอนเริ่มให้พอดีมือ */
+    .message {
+        width: 120px;
+        height: 120px;
+    }
+
+    .reload {
+        width: 80px;
+        font-size: 8px;
+        right: 10px;
+        top: 10px;
+    }
+}
+
+/* เพิ่มเติมสำหรับหน้าจอที่เล็กมากๆ (เช่น iPhone SE) */
+@media screen and (max-width: 380px) {
+    .message__letters {
+        font-size: 35px;
+    }
+}
